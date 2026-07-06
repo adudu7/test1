@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台州山海慢游</title>
+  <!-- Tailwind CDN：直接打开 HTML 也能加载样式；如果以后要上线，可换成本地构建版 Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    /* 这里集中改主题色，方便以后替换成别的城市风格 */
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sea: {
+              50: '#edfdfa',
+              100: '#d0f6f0',
+              200: '#9ee8dd',
+              300: '#63d2c5',
+              400: '#34b8ad',
+              500: '#1d9c94',
+              600: '#177d79',
+              700: '#166463',
+              800: '#165153',
+              900: '#174446'
+            },
+            rice: {
+              50: '#fffaf0',
+              100: '#f8efd8',
+              200: '#edd8aa',
+              300: '#dfbd78'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans SC"', '"Microsoft YaHei"', 'system-ui', 'sans-serif']
+          },
+          boxShadow: {
+            soft: '0 20px 60px rgba(23, 100, 99, 0.16)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 少量自定义样式：用于轮播淡入淡出、玻璃质感和留言卡片 */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    .slide {
+      opacity: 0;
+      transform: scale(1.02);
+      transition: opacity 900ms ease, transform 1400ms ease;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .glass {
+      background: rgba(255, 250, 240, 0.78);
+      backdrop-filter: blur(18px);
+    }
+  </style>
+</head>
+<body class="bg-rice-50 text-sea-900 antialiased">
+  <!-- 顶部导航：修改 href 可以跳到页面中不同区块 -->
+  <header class="fixed inset-x-0 top-0 z-50 border-b border-white/60 bg-rice-50/85 backdrop-blur-xl">
+    <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+      <a href="#home" class="flex items-center gap-2 font-semibold tracking-wide text-sea-800">
+        <span class="grid h-9 w-9 place-items-center rounded-full bg-sea-600 text-white">台</span>
+        <span>台州山海慢游</span>
+      </a>
+      <div class="hidden items-center gap-7 text-sm font-medium text-sea-700 md:flex">
+        <a class="transition hover:text-sea-500" href="#spots">景点</a>
+        <a class="transition hover:text-sea-500" href="#food">美食</a>
+        <a class="transition hover:text-sea-500" href="#routes">游玩路线</a>
+        <a class="rounded-full bg-sea-700 px-4 py-2 text-white shadow-sm transition hover:bg-sea-600" href="#message">写感想</a>
+      </div>
+      <!-- 手机端导航：保持简单横向入口，屏幕小也不会挤乱 -->
+      <div class="flex gap-3 text-sm font-medium text-sea-700 md:hidden">
+        <a href="#spots">景点</a>
+        <a href="#food">美食</a>
+        <a href="#routes">路线</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="home">
+    <!-- 首屏轮播：替换图片时，只要改下面 img 的 src 和文字即可 -->
+    <section class="relative min-h-[92vh] overflow-hidden pt-16">
+      <div class="absolute inset-0">
+        <img class="slide active absolute inset-0 h-full w-full object-cover" src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1800&q=80" alt="山间晨雾" />
+        <img class="slide absolute inset-0 h-full w-full object-cover" src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1800&q=80" alt="海岸日光" />
+        <img class="slide absolute inset-0 h-full w-full object-cover" src="https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1800&q=80" alt="江南水色" />
+        <div class="absolute inset-0 bg-gradient-to-b from-sea-900/35 via-sea-900/18 to-rice-50"></div>
+      </div>
+
+      <div class="relative mx-auto flex min-h-[calc(92vh-4rem)] max-w-6xl items-end px-4 pb-16 sm:px-6 lg:pb-20">
+        <div class="max-w-3xl text-white">
+          <p class="mb-4 inline-flex rounded-full border border-white/60 bg-white/15 px-4 py-2 text-sm backdrop-blur">江南的温润，东海的开阔</p>
+          <h1 class="text-4xl font-semibold leading-tight sm:text-6xl">来台州，把山海和烟火都慢慢走一遍</h1>
+          <p class="mt-5 max-w-2xl text-base leading-8 text-white/90 sm:text-lg">从神仙居的奇峰云雾，到临海古城的街巷灯火，再到大陈岛的海风与渔味，台州适合用两三天轻轻展开。</p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href="#routes" class="rounded-full bg-white px-6 py-3 text-sm font-semibold text-sea-800 shadow-soft transition hover:-translate-y-0.5 hover:bg-rice-100">查看路线</a>
+            <a href="#spots" class="rounded-full border border-white/70 px-6 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:bg-white/15">看看景点</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 轮播小圆点：JS 会自动更新 active 状态 -->
+      <div class="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 gap-2">
+        <button class="dot h-2.5 w-8 rounded-full bg-white" aria-label="切换到第1张图"></button>
+        <button class="dot h-2.5 w-2.5 rounded-full bg-white/50" aria-label="切换到第2张图"></button>
+        <button class="dot h-2.5 w-2.5 rounded-full bg-white/50" aria-label="切换到第3张图"></button>
+      </div>
+    </section>
+
+    <!-- 景点卡片：新增景点时复制 article 整块，再改图片和文字 -->
+    <section id="spots" class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
+      <div class="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div>
+          <p class="text-sm font-semibold text-sea-600">好玩的地方</p>
+          <h2 class="mt-2 text-3xl font-semibold text-sea-900 sm:text-4xl">山、海、古城分区慢慢逛</h2>
+        </div>
+        <p class="max-w-xl leading-7 text-sea-700">台州的好看不只在一个方向：仙居看峰，天台寻山水，临海逛古城，椒江去海岛吹风。</p>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <article class="group overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-sea-100 transition duration-300 hover:-translate-y-2 hover:shadow-soft">
+          <div class="h-56 overflow-hidden">
+            <img class="h-full w-full object-cover transition duration-500 group-hover:scale-110" src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=80" alt="神仙居山景" />
+          </div>
+          <div class="p-6">
+            <span class="rounded-full bg-sea-50 px-3 py-1 text-xs font-semibold text-sea-700">仙居 · 山景</span>
+            <h3 class="mt-4 text-xl font-semibold">神仙居</h3>
+            <p class="mt-3 leading-7 text-sea-700">奇峰、云雾、栈道和玻璃桥都很上镜，适合安排半天到一天，节奏放慢更舒服。</p>
+          </div>
+        </article>
+
+        <article class="group overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-sea-100 transition duration-300 hover:-translate-y-2 hover:shadow-soft">
+          <div class="h-56 overflow-hidden">
+            <img class="h-full w-full object-cover transition duration-500 group-hover:scale-110" src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80" alt="天台山山谷" />
+          </div>
+          <div class="p-6">
+            <span class="rounded-full bg-sea-50 px-3 py-1 text-xs font-semibold text-sea-700">天台 · 山水</span>
+            <h3 class="mt-4 text-xl font-semibold">天台山</h3>
+            <p class="mt-3 leading-7 text-sea-700">国清寺、石梁飞瀑一带很有清润气质，适合喜欢寺院、溪瀑和轻徒步的人。</p>
+          </div>
+        </article>
+
+        <article class="group overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-sea-100 transition duration-300 hover:-translate-y-2 hover:shadow-soft">
+          <div class="h-56 overflow-hidden">
+            <img class="h-full w-full object-cover transition duration-500 group-hover:scale-110" src="https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1200&q=80" alt="古城街巷" />
+          </div>
+          <div class="p-6">
+            <span class="rounded-full bg-sea-50 px-3 py-1 text-xs font-semibold text-sea-700">临海 · 古城</span>
+            <h3 class="mt-4 text-xl font-semibold">台州府城墙</h3>
+            <p class="mt-3 leading-7 text-sea-700">登城墙看老城轮廓，再去紫阳街吃小吃，傍晚的街巷灯光特别适合散步。</p>
+          </div>
+        </article>
+
+        <article class="group overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-sea-100 transition duration-300 hover:-translate-y-2 hover:shadow-soft">
+          <div class="h-56 overflow-hidden">
+            <img class="h-full w-full object-cover transition duration-500 group-hover:scale-110" src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80" alt="大陈岛海边" />
+          </div>
+          <div class="p-6">
+            <span class="rounded-full bg-sea-50 px-3 py-1 text-xs font-semibold text-sea-700">椒江 · 海岛</span>
+            <h3 class="mt-4 text-xl font-semibold">大陈岛</h3>
+            <p class="mt-3 leading-7 text-sea-700">看海、吹风、吃海鲜，岛上节奏更松弛，适合天气晴朗时安排一整天。</p>
+          </div>
+        </article>
+
+        <article class="group overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-sea-100 transition duration-300 hover:-translate-y-2 hover:shadow-soft">
+          <div class="h-56 overflow-hidden">
+            <img class="h-full w-full object-cover transition duration-500 group-hover:scale-110" src="https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=1200&q=80" alt="森林溪谷" />
+          </div>
+          <div class="p-6">
+            <span class="rounded-full bg-sea-50 px-3 py-1 text-xs font-semibold text-sea-700">黄岩 · 绿意</span>
+            <h3 class="mt-4 text-xl font-semibold">长潭水库周边</h3>
+            <p class="mt-3 leading-7 text-sea-700">湖光山色很温柔，适合自驾兜风、拍照和找一处安静的地方喝茶。</p>
+          </div>
+        </article>
+
+        <article class="group overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-sea-100 transition duration-300 hover:-translate-y-2 hover:shadow-soft">
+          <div class="h-56 overflow-hidden">
+            <img class="h-full w-full object-cover transition duration-500 group-hover:scale-110" src="https://images.unsplash.com/photo-1493558103817-58b2924bce98?auto=format&fit=crop&w=1200&q=80" alt="海湾公路" />
+          </div>
+          <div class="p-6">
+            <span class="rounded-full bg-sea-50 px-3 py-1 text-xs font-semibold text-sea-700">温岭 · 海岸</span>
+            <h3 class="mt-4 text-xl font-semibold">石塘海岸</h3>
+            <p class="mt-3 leading-7 text-sea-700">彩色村落、海边公路和日出都很有记忆点，适合拍照和安排海边民宿。</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 小吃区域：想增加小吃，复制 li 即可 -->
+    <section id="food" class="bg-sea-900 py-16 text-white lg:py-24">
+      <div class="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
+        <div>
+          <p class="text-sm font-semibold text-rice-200">本地特色小吃</p>
+          <h2 class="mt-2 text-3xl font-semibold sm:text-4xl">一座城市的烟火气，常常藏在小吃里</h2>
+          <p class="mt-5 leading-8 text-white/78">台州小吃有海边的鲜，也有古城街巷里的糯、香、甜。时间紧的话，可以把临海紫阳街或当地老街作为美食集中点。</p>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="rounded-lg bg-white/10 p-5 ring-1 ring-white/15">
+            <h3 class="font-semibold text-rice-100">食饼筒</h3>
+            <p class="mt-2 text-sm leading-6 text-white/75">薄饼卷入蛋丝、肉、蔬菜等馅料，家常又丰盛，是很有台州辨识度的小吃。</p>
+          </div>
+          <div class="rounded-lg bg-white/10 p-5 ring-1 ring-white/15">
+            <h3 class="font-semibold text-rice-100">临海麦虾</h3>
+            <p class="mt-2 text-sm leading-6 text-white/75">面糊拨入汤中，口感软滑，常配虾、肉丝和青菜，热乎乎很适合夜晚。</p>
+          </div>
+          <div class="rounded-lg bg-white/10 p-5 ring-1 ring-white/15">
+            <h3 class="font-semibold text-rice-100">蛋清羊尾</h3>
+            <p class="mt-2 text-sm leading-6 text-white/75">外层蓬松，内里豆沙香甜，是临海传统甜点，趁热吃更有意思。</p>
+          </div>
+          <div class="rounded-lg bg-white/10 p-5 ring-1 ring-white/15">
+            <h3 class="font-semibold text-rice-100">姜汤面</h3>
+            <p class="mt-2 text-sm leading-6 text-white/75">姜香浓郁，汤头暖身，常搭配海鲜、蛋皮和面条，是台州人的舒服味道。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 路线区域：可以按自己的出发地调整每天内容 -->
+    <section id="routes" class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
+      <div class="mb-10 text-center">
+        <p class="text-sm font-semibold text-sea-600">现成路线</p>
+        <h2 class="mt-2 text-3xl font-semibold sm:text-4xl">2天轻松版，3天完整一点</h2>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-2">
+        <article class="rounded-lg bg-white p-6 shadow-sm ring-1 ring-sea-100 sm:p-8">
+          <div class="mb-6 flex items-center justify-between gap-4">
+            <h3 class="text-2xl font-semibold">2天山海初见</h3>
+            <span class="rounded-full bg-rice-100 px-4 py-2 text-sm font-semibold text-sea-700">周末友好</span>
+          </div>
+          <ol class="space-y-5 border-l border-sea-200 pl-5">
+            <li>
+              <p class="font-semibold">Day 1：临海古城 + 紫阳街</p>
+              <p class="mt-1 leading-7 text-sea-700">上午逛台州府城墙，下午走紫阳街和老城街巷，晚上吃麦虾、食饼筒、蛋清羊尾。</p>
+            </li>
+            <li>
+              <p class="font-semibold">Day 2：神仙居</p>
+              <p class="mt-1 leading-7 text-sea-700">早些出发去仙居，慢慢走山间栈道和观景平台，傍晚返程或住仙居。</p>
+            </li>
+          </ol>
+        </article>
+
+        <article class="rounded-lg bg-white p-6 shadow-sm ring-1 ring-sea-100 sm:p-8">
+          <div class="mb-6 flex items-center justify-between gap-4">
+            <h3 class="text-2xl font-semibold">3天山海古城线</h3>
+            <span class="rounded-full bg-sea-100 px-4 py-2 text-sm font-semibold text-sea-800">更从容</span>
+          </div>
+          <ol class="space-y-5 border-l border-sea-200 pl-5">
+            <li>
+              <p class="font-semibold">Day 1：天台山</p>
+              <p class="mt-1 leading-7 text-sea-700">国清寺、石梁飞瀑一带适合安静游览，晚上住天台或转临海。</p>
+            </li>
+            <li>
+              <p class="font-semibold">Day 2：临海古城</p>
+              <p class="mt-1 leading-7 text-sea-700">登城墙、逛紫阳街，把本地小吃安排得密一点，晚上看老城灯火。</p>
+            </li>
+            <li>
+              <p class="font-semibold">Day 3：大陈岛或石塘海岸</p>
+              <p class="mt-1 leading-7 text-sea-700">天气好选大陈岛看海，想自驾拍照可去温岭石塘，最后带着海风返程。</p>
+            </li>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <!-- 留言框：这里是前端演示，不会真的提交到服务器 -->
+    <section id="message" class="bg-rice-100 py-16 lg:py-24">
+      <div class="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
+        <div>
+          <p class="text-sm font-semibold text-sea-600">游客留言</p>
+          <h2 class="mt-2 text-3xl font-semibold sm:text-4xl">把你的台州印象写下来</h2>
+          <p class="mt-5 leading-8 text-sea-700">这个留言框用了原生 JS 做简单互动。后面如果你想接入后台，只需要把提交部分换成接口请求即可。</p>
+        </div>
+
+        <div class="rounded-lg bg-white p-5 shadow-sm ring-1 ring-sea-100 sm:p-7">
+          <form id="messageForm" class="space-y-4">
+            <div>
+              <label class="mb-2 block text-sm font-semibold text-sea-800" for="name">昵称</label>
+              <input id="name" class="w-full rounded-lg border border-sea-100 bg-rice-50 px-4 py-3 outline-none transition focus:border-sea-500 focus:ring-4 focus:ring-sea-100" type="text" placeholder="例如：爱看海的小林" />
+            </div>
+            <div>
+              <label class="mb-2 block text-sm font-semibold text-sea-800" for="comment">感想</label>
+              <textarea id="comment" class="min-h-32 w-full rounded-lg border border-sea-100 bg-rice-50 px-4 py-3 outline-none transition focus:border-sea-500 focus:ring-4 focus:ring-sea-100" placeholder="写下你想去的地方，或已经喜欢上的台州味道"></textarea>
+            </div>
+            <button class="w-full rounded-lg bg-sea-700 px-5 py-3 font-semibold text-white transition hover:bg-sea-600" type="submit">发布留言</button>
+          </form>
+
+          <div id="messageList" class="mt-6 space-y-3">
+            <div class="rounded-lg bg-sea-50 p-4">
+              <p class="font-semibold text-sea-800">旅行者</p>
+              <p class="mt-1 text-sm leading-6 text-sea-700">想在傍晚去紫阳街，边走边吃一份热乎乎的麦虾。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部介绍：可替换成更正式的城市文案 -->
+  <footer class="bg-sea-950 px-4 py-10 text-white sm:px-6">
+    <div class="mx-auto max-w-6xl">
+      <h2 class="text-xl font-semibold">关于台州</h2>
+      <p class="mt-4 max-w-4xl leading-8 text-white/72">台州位于浙江沿海中部，有山、有海、有古城，也有很鲜活的市井小吃。这里不急着把风景一次看完，更适合在山路、海风和老街烟火里，找到属于自己的慢节奏。</p>
+      <p class="mt-6 text-sm text-white/50">© 2026 台州山海慢游 · 单页面旅游介绍模板</p>
+    </div>
+  </footer>
+
+  <script>
+    // ===== 首屏图片自动轮播 =====
+    // 如果增加或减少轮播图片，不需要改 JS；它会自动读取 .slide 和 .dot 数量。
+    const slides = document.querySelectorAll('.slide');
+    const dots = document.querySelectorAll('.dot');
+    let currentSlide = 0;
+
+    function showSlide(index) {
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('active', i === index);
+      });
+
+      dots.forEach((dot, i) => {
+        dot.className = i === index
+          ? 'dot h-2.5 w-8 rounded-full bg-white transition-all'
+          : 'dot h-2.5 w-2.5 rounded-full bg-white/50 transition-all';
+      });
+
+      currentSlide = index;
+    }
+
+    function nextSlide() {
+      const nextIndex = (currentSlide + 1) % slides.length;
+      showSlide(nextIndex);
+    }
+
+    let slideTimer = setInterval(nextSlide, 4200);
+
+    dots.forEach((dot, index) => {
+      dot.addEventListener('click', () => {
+        clearInterval(slideTimer);
+        showSlide(index);
+        slideTimer = setInterval(nextSlide, 4200);
+      });
+    });
+
+    // ===== 留言框演示交互 =====
+    // 当前留言只显示在页面里，刷新后不会保存；要持久保存需要接入后端或 localStorage。
+    const form = document.querySelector('#messageForm');
+    const messageList = document.querySelector('#messageList');
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      const nameInput = document.querySelector('#name');
+      const commentInput = document.querySelector('#comment');
+      const name = nameInput.value.trim() || '匿名游客';
+      const comment = commentInput.value.trim();
+
+      if (!comment) {
+        commentInput.focus();
+        commentInput.classList.add('border-rose-400', 'ring-4', 'ring-rose-100');
+        return;
+      }
+
+      commentInput.classList.remove('border-rose-400', 'ring-4', 'ring-rose-100');
+
+      const item = document.createElement('div');
+      item.className = 'rounded-lg bg-sea-50 p-4';
+      item.innerHTML = `
+        <p class="font-semibold text-sea-800"></p>
+        <p class="mt-1 text-sm leading-6 text-sea-700"></p>
+      `;
+
+      // 使用 textContent 填内容，避免留言里输入特殊字符导致页面结构被破坏。
+      item.querySelector('p:first-child').textContent = name;
+      item.querySelector('p:last-child').textContent = comment;
+      messageList.prepend(item);
+
+      form.reset();
+    });
+  </script>
+</body>
+</html>
